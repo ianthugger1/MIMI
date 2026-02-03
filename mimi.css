@@ -1,0 +1,9 @@
+.buttons {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+}
+
+#noBtn {
+  position: relative; /* QUAN TRỌNG */
+}

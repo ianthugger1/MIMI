@@ -1,0 +1,271 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will you be my valentine?</title>
+    <link rel="stylesheet" href="mimi.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #fdf6e3 0%, #f5e6d3 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            overflow: hidden;
+        }
+        
+        .container {
+            text-align: center;
+            padding: 20px;
+            max-width: 400px;
+            width: 100%;
+        }
+        
+        .gif-container {
+            width: 280px;
+            height: 280px;
+            margin: 0 auto 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            background: #fff;
+        }
+        
+        .gif-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        h1 {
+            color: #5a4a3a;
+            font-size: 1.8rem;
+            margin-bottom: 40px;
+            font-weight: 500;
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            position: relative;
+            height: 60px;
+        }
+        
+        button {
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+        
+        #yesBtn {
+            background: #e8e0d5;
+            color: #5a4a3a;
+            border: 2px solid #d4ccc1;
+        }
+        
+        #yesBtn:hover {
+            background: #d4ccc1;
+            transform: scale(1.05);
+        }
+        
+        #noBtn {
+            margin-right: 20px;
+            display: flex;
+            color: #8a7a6a;
+            border: 1px solid transparent;
+    
+            transition: all 1s ease;
+        }
+        
+        #success-screen {
+            display: none;
+            text-align: center;
+        }
+        
+        #success-screen .gif-container {
+            margin-bottom: 20px;
+        }
+        
+        #success-screen h2 {
+            color: #5a4a3a;
+            font-size: 2rem;
+            animation: bounce 1s ease infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .hidden {
+            display: none !important;
+        }
+        
+        .visible {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="main-screen">
+        <div class="gif-container">
+            <img id="minion-gif" src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGtxdHRiM2h5NzV0Y3VxcWlmeGw2ZWRnajJ3cTN4eGlkbmZqbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tHIRLrHeV66YSuAmnU/giphy.gif" alt="Minion">
+        </div>
+        <h1>Will you be my valentine?</h1>
+        <div class="buttons">
+            <button id="yesBtn" onclick="sayYes()">Yes</button>
+            <button id="noBtn" onclick="moveNo()">No</button>
+        </div>
+    </div>
+    
+    <div class="container" id="success-screen">
+        <div class="gif-container">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExcDdtMnJ1M2Q1dHRqamZzeWZkbWRwaW92cnR1ZGRkZGNzZXd2dSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKtnuHOHHUjRo8w/giphy.gif" alt="Fireworks">
+        </div>
+        <h2>YAYYY!!!</h2>
+    </div>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainScreen = document.getElementById('main-screen');
+        const successScreen = document.getElementById('success-screen');
+        const minionGif = document.getElementById('minion-gif');
+        
+        let noClickCount = 0;
+        let yesScale = 1;
+        
+        // Các message hiển thị khi hover No
+        const messages = [
+            "Are you sure?",
+            "Are you sure you're sure?",
+            "Are you sure you're sure you're sure?",
+            "You better say yes",
+            "Bab pleaseeeee",
+            "Just say yes",
+            "Please? 🥺",
+            "I'm giving up on you...",
+            "Ok... fine...",
+            "Last chance!",
+            "Pretty please?",
+            "Don't break my heart 💔"
+        ];
+        
+        // GIF minion khác nhau cho từng trạng thái
+        const minionGifs = {
+            normal: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGtxdHRiM2h5NzV0Y3VxcWlmeGw2ZWRnajJ3cTN4eGlkbmZqbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/tHIRLrHeV66YSuAmnU/giphy.gif",
+            sad: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExdHR3eXR6M2RkMWh1NWs5ZzFkbmR4d2R5ZzZ4eGlkbmZqbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/1xeV6dPzZGV6Ji2z1H/giphy.gif",
+            heart: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGtxdHRiM2h5NzV0Y3VxcWlmeGw2ZWRnajJ3cTN4eGlkbmZqbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/l0HlNQ03J5JxX6lva/giphy.gif",
+            happy: "https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbGtxdHRiM2h5NzV0Y3VxcWlmeGw2ZWRnajJ3cTN4eGlkbmZqbSZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/3o7TKSjRrfIPjeiVyM/giphy.gif"
+        };
+        
+        // Di chuyển nút No đến vị trí ngẫu nhiên
+        function moveNo() {
+            noClickCount++;
+            
+            // Phóng to nút Yes
+            yesScale += 0.15;
+            yesBtn.style.transform = `scale(${yesScale})`;
+            
+            // Thu nhỏ nút No và di chuyển
+            const buttonsContainer = document.querySelector('.buttons');
+            const containerRect = buttonsContainer.getBoundingClientRect();
+            
+            // Vị trí ngẫu nhiên trong container
+            const maxX = containerRect.width - 80;
+            const maxY = 100;
+            
+            const randomX = Math.random() * maxX - maxX/2;
+            const randomY = Math.random() * maxY - maxY/2;
+            
+            noBtn.style.transform = `translate(${randomX}px, ${randomY}px) scale(${Math.max(0.5, 1 - noClickCount * 0.05)})`;
+            
+            // Đổi text nút No thành message
+            if (noClickCount <= messages.length) {
+                noBtn.textContent = messages[noClickCount - 1] || "No";
+            }
+            
+            // Đổi GIF minion theo cảm xúc
+            if (noClickCount < 3) {
+                minionGif.src = minionGifs.sad;
+            } else if (noClickCount < 6) {
+                minionGif.src = minionGifs.heart;
+            } else {
+                minionGif.src = minionGifs.happy;
+            }
+            
+            // Giảm opacity nút No dần
+            noBtn.style.opacity = Math.max(0.3, 1 - noClickCount * 0.08);
+        }
+        
+        // Hover vào nút No cũng làm nó chạy
+        noBtn.addEventListener('mouseenter', function() {
+            if (noClickCount < 8) {
+                moveNo();
+            }
+        });
+        
+        // Khi bấm Yes
+        function sayYes() {
+            mainScreen.style.display = 'none';
+            successScreen.style.display = 'block';
+            
+            // Thêm hiệu ứng confetti
+            createConfetti();
+        }
+        
+        // Tạo hiệu ứng confetti
+        function createConfetti() {
+            const colors = ['#ff6b6b', '#feca57', '#48dbfb', '#ff9ff3', '#54a0ff'];
+            
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.style.cssText = `
+                        position: fixed;
+                        width: 10px;
+                        height: 10px;
+                        background: ${colors[Math.floor(Math.random() * colors.length)]};
+                        left: ${Math.random() * 100}vw;
+                        top: -10px;
+                        border-radius: 50%;
+                        animation: fall ${2 + Math.random() * 2}s linear forwards;
+                        z-index: 1000;
+                    `;
+                    document.body.appendChild(confetti);
+                    
+                    setTimeout(() => confetti.remove(), 4000);
+                }, i * 100);
+            }
+        }
+        
+        // Thêm animation cho confetti
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fall {
+                to {
+                    transform: translateY(100vh) rotate(360deg);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>'''
+
+
